@@ -41,12 +41,12 @@ class WorkflowConfigTests(unittest.TestCase):
         workflow_path = Path(__file__).resolve().parents[1] / ".github/workflows/roblox_rank_sync.yml"
         workflow_content = workflow_path.read_text(encoding="utf-8")
 
+        # 6 号槽位已于 2026-12 重新用于 Throw friend，这里只确认不再带旧 TNT 表名。
         for removed in (
             "ROBLOX_CREATOR_OVERVIEW_URL_2",
-            "ROBLOX_CREATOR_OVERVIEW_URL_6",
             "ROBLOX_PROJECT_METRICS_DISABLE_SECOND_PROJECT",
             "FEISHU_PROJECT_METRICS_2_",
-            "FEISHU_PROJECT_METRICS_6_",
+            "'TNT'",
         ):
             self.assertNotIn(removed, workflow_content)
 
@@ -75,6 +75,23 @@ class WorkflowConfigTests(unittest.TestCase):
             "FEISHU_PROJECT_METRICS_5_SPREADSHEET_TITLE: ${{ vars.FEISHU_PROJECT_METRICS_5_SPREADSHEET_TITLE || 'soccer大亨版' }}",
             workflow_content,
         )
+
+    def test_project_metrics_sixth_and_seventh_projects_have_defaults(self) -> None:
+        workflow_path = Path(__file__).resolve().parents[1] / ".github/workflows/roblox_rank_sync.yml"
+        workflow_content = workflow_path.read_text(encoding="utf-8")
+
+        for expected in (
+            "ROBLOX_CREATOR_OVERVIEW_URL_6: ${{ vars.ROBLOX_CREATOR_OVERVIEW_URL_6 || 'https://create.roblox.com/dashboard/creations/experiences/10767359040/overview' }}",
+            "FEISHU_PROJECT_METRICS_6_SPREADSHEET_TOKEN: ${{ vars.FEISHU_PROJECT_METRICS_6_SPREADSHEET_TOKEN }}",
+            "FEISHU_PROJECT_METRICS_6_SHEET_ID: ${{ vars.FEISHU_PROJECT_METRICS_6_SHEET_ID }}",
+            "FEISHU_PROJECT_METRICS_6_SPREADSHEET_TITLE: ${{ vars.FEISHU_PROJECT_METRICS_6_SPREADSHEET_TITLE || 'Throw friend' }}",
+            "ROBLOX_CREATOR_OVERVIEW_URL_7: ${{ vars.ROBLOX_CREATOR_OVERVIEW_URL_7 || 'https://create.roblox.com/dashboard/creations/experiences/10770631902/overview' }}",
+            "FEISHU_PROJECT_METRICS_7_SPREADSHEET_TOKEN: ${{ vars.FEISHU_PROJECT_METRICS_7_SPREADSHEET_TOKEN }}",
+            "FEISHU_PROJECT_METRICS_7_SHEET_ID: ${{ vars.FEISHU_PROJECT_METRICS_7_SHEET_ID }}",
+            "FEISHU_PROJECT_METRICS_7_SPREADSHEET_TITLE: ${{ vars.FEISHU_PROJECT_METRICS_7_SPREADSHEET_TITLE || 'Cook zombies' }}",
+        ):
+            with self.subTest(expected=expected):
+                self.assertIn(expected, workflow_content)
 
 
 if __name__ == "__main__":

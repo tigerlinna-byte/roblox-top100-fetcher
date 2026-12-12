@@ -27,8 +27,8 @@
 - `top-earning` 会通过分页尽量抓取前 300 名；如果 Roblox Explore 接口返回不足 300 条，则按实际返回写表和判断今日关注；如果该榜单临时失败，本次会保留旧收入榜 Sheet，不阻断其他 3 个榜单和今日关注卡片。
 - `ROBLOX_TOP_TRENDING_SORT_ID` 这个环境变量目前没有被主流程消费，不要把它当作 `/roblox-top-day` 的真实开关。
 - `/roblox-top-day` 的手动触发默认写“测试表”，只有 `trigger_source=cloudflare_cron` 时才会写“正式表”。
-- 项目日报当前支持四个项目入口：`ROBLOX_CREATOR_OVERVIEW_URL`、`ROBLOX_CREATOR_OVERVIEW_URL_3`、`ROBLOX_CREATOR_OVERVIEW_URL_4`、`ROBLOX_CREATOR_OVERVIEW_URL_5`，其中第 3、4、5 槽位在 GitHub Actions 中有默认项目。原第二槽位 Jail Ur Fiends 与第六槽位 TNT 已于 2026-10-27 删除。新增项目需要扩展代码和工作流。
-- `/roblox-money` 默认按顺序发送第一项目、`Troll ur friends`（`10170801715`）、`Soccer RNG`（`10304101434`）和 `soccer大亨版`（`10403337696`）的收入日报；手动命令只允许 `ROBLOX_MONEY_TEST_CHAT_IDS` 中的 test 群触发和接收；每天定时的收入改由每日早报只发给全量群。
+- 项目日报当前支持六个项目入口：`ROBLOX_CREATOR_OVERVIEW_URL`、`ROBLOX_CREATOR_OVERVIEW_URL_3` 至 `ROBLOX_CREATOR_OVERVIEW_URL_7`，其中第 3 至 7 槽位在 GitHub Actions 中有默认项目。原第二槽位 Jail Ur Fiends 与第六槽位 TNT 已于 2026-10-27 删除；第六槽位自 2026-12-12 起改用于 Throw friend（与 TNT 同一 Universe ID，新建表格）。新增项目需要扩展代码和工作流。
+- `/roblox-money` 默认按顺序发送第一项目、`Troll ur friends`（`10170801715`）、`Soccer RNG`（`10304101434`）、`soccer大亨版`（`10403337696`）、`Throw friend`（`10767359040`）和 `Cook zombies`（`10770631902`）的收入日报；手动命令只允许 `ROBLOX_MONEY_TEST_CHAT_IDS` 中的 test 群触发和接收；每天定时的收入改由每日早报只发给全量群。
 - 收入日报展示 Roblox Analytics 当前最新可用收入日期的一天收入；月累计按该统计日所在自然月从 1 日累计到该统计日，2026 年 5 月从 `2026-05-01` 开始。
 - 收入日报不使用 ARPPU 推算总收入；如果 Roblox 返回 Robux 总收入，必须配置 `ROBLOX_MONEY_USD_PER_100K_ROBUX` 才能换算美元。
 - 每日早报的阈值、打分权重与项目观测档位统一放在 [app/daily_brief_rules.py](./app/daily_brief_rules.py)；所有项目默认只在指标翻倍或腰斩时提醒，需要细看的项目在 `PROJECT_ALERT_PROFILE_BY_PROJECT_ID` 中人工标记为标准观测。

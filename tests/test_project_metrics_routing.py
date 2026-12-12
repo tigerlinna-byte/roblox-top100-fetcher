@@ -23,6 +23,8 @@ class ProjectMetricsRoutingTests(unittest.TestCase):
             roblox_creator_overview_url_3="https://create.roblox.com/dashboard/creations/experiences/10170801715/overview",
             roblox_creator_overview_url_4="https://create.roblox.com/dashboard/creations/experiences/10304101434/overview",
             roblox_creator_overview_url_5="https://create.roblox.com/dashboard/creations/experiences/10403337696/overview",
+            roblox_creator_overview_url_6="https://create.roblox.com/dashboard/creations/experiences/10767359040/overview",
+            roblox_creator_overview_url_7="https://create.roblox.com/dashboard/creations/experiences/10770631902/overview",
         )
         send_patch = patch("app.main.FeishuClient.send_group_markdown", autospec=True)
         self.send = send_patch.start()
@@ -39,9 +41,15 @@ class ProjectMetricsRoutingTests(unittest.TestCase):
                 "10170801715": [],
                 "10304101434": [],
                 "10403337696": [],
+                "10767359040": [],
+                "10770631902": [],
             },
             failures=(),
         )
+        # 精简群可见：非受限项目（Troll ur friends、Throw friend、Cook zombies）的表格链接。
+        self.limited_links = [
+            f"https://feishu.cn/sheets/{project_id}" for project_id in ("10170801715", "10767359040", "10770631902")
+        ]
 
     def messages_by_chat(self) -> dict[str, list[str]]:
         messages: dict[str, list[str]] = {}
@@ -65,9 +73,9 @@ class ProjectMetricsRoutingTests(unittest.TestCase):
                             messages["oc_full"],
                         )
                     if "oc_limited" in targets:
-                        self.assertEqual(["https://feishu.cn/sheets/10170801715"], messages["oc_limited"])
+                        self.assertEqual(self.limited_links, messages["oc_limited"])
                     self.assertNotIn("oc_other_full", messages)
-                    self.assertEqual(4, self.sync.call_count)
+                    self.assertEqual(6, self.sync.call_count)
 
     def test_project_ids_control_visibility_even_when_configuration_slots_change(self) -> None:
         cfg = replace(
@@ -76,7 +84,7 @@ class ProjectMetricsRoutingTests(unittest.TestCase):
             roblox_creator_overview_url_4=self.cfg.roblox_creator_overview_url_3,
         )
         _notify_success(cfg, self.payload)
-        self.assertEqual(["https://feishu.cn/sheets/10170801715"], self.messages_by_chat()["oc_limited"])
+        self.assertEqual(self.limited_links, self.messages_by_chat()["oc_limited"])
 
     def failure_payload(self, project_ids: tuple[str, ...]) -> ProjectMetricsReportPayload:
         return ProjectMetricsReportPayload(
@@ -101,6 +109,17 @@ class ProjectMetricsRoutingTests(unittest.TestCase):
         self.assertNotIn("10304101434", messages["oc_limited"][0])
         self.assertNotIn("10403337696", messages["oc_limited"][0])
         self.sync.assert_not_called()
+
+    def test_new_project_failures_are_visible_to_limited_group(self) -> None:
+        payload = self.failure_payload(("10403337696", "10767359040", "10770631902"))
+        _notify_success(self.cfg, payload)
+        messages = self.messages_by_chat()
+        self.assertIn("失败项目数: 3", messages["oc_full"][0])
+        self.assertEqual(1, len(messages["oc_limited"]))
+        self.assertIn("失败项目数: 2", messages["oc_limited"][0])
+        self.assertIn("private-detail-10767359040", messages["oc_limited"][0])
+        self.assertIn("private-detail-10770631902", messages["oc_limited"][0])
+        self.assertNotIn("10403337696", messages["oc_limited"][0])
 
     def test_restricted_only_failures_do_not_send_empty_summary_to_limited_group(self) -> None:
         for targets in ("oc_full,oc_limited", "oc_limited"):

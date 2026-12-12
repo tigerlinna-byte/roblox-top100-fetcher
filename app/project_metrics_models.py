@@ -10,6 +10,8 @@ PROJECT_START_DATES = {
     "10170801715": "2026-05-31",
     "10304101434": "2026-06-18",
     "10403337696": "2026-07-06",
+    "10767359040": "2026-12-04",
+    "10770631902": "2026-12-04",
 }
 DEFAULT_PROJECT_REQUIRED_FIELDS = ("peak_ccu",)
 # 按项目放宽核心字段校验：Roblox analytics 对个别项目长期不返回 PeakConcurrentPlayers 时，

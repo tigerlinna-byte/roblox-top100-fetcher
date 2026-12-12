@@ -690,7 +690,7 @@ class MainTests(unittest.TestCase):
         self.assertEqual(35.0, revenue.month_to_date_usd)
 
     @patch("app.main.RobloxCreatorMetricsClient")
-    def test_roblox_money_payload_uses_first_third_fourth_and_fifth_projects(
+    def test_roblox_money_payload_uses_first_and_third_to_seventh_projects(
         self,
         client_cls,
     ) -> None:
@@ -700,6 +700,8 @@ class MainTests(unittest.TestCase):
             roblox_creator_overview_url_3="https://create.roblox.com/dashboard/creations/experiences/10170801715/overview",
             roblox_creator_overview_url_4="https://create.roblox.com/dashboard/creations/experiences/10304101434/overview",
             roblox_creator_overview_url_5="https://create.roblox.com/dashboard/creations/experiences/10403337696/overview",
+            roblox_creator_overview_url_6="https://create.roblox.com/dashboard/creations/experiences/10767359040/overview",
+            roblox_creator_overview_url_7="https://create.roblox.com/dashboard/creations/experiences/10770631902/overview",
             roblox_money_start_date="2026-05-01",
             roblox_money_usd_per_100k_robux="350",
         )
@@ -713,10 +715,14 @@ class MainTests(unittest.TestCase):
         payload = _fetch_report_payload(cfg)
 
         self.assertEqual(
-            ["9682356542", "10170801715", "10304101434", "10403337696"],
+            ["9682356542", "10170801715", "10304101434", "10403337696", "10767359040", "10770631902"],
             [item.project_id for item in payload.project_revenues],
         )
-        self.assertEqual(4, client.fetch_project_revenue_series.call_count)
+        self.assertEqual(
+            ["Shoot Or Shot", "Troll ur friends", "Soccer RNG", "soccer大亨版", "Throw friend", "Cook zombies"],
+            [item.project_name for item in payload.project_revenues],
+        )
+        self.assertEqual(6, client.fetch_project_revenue_series.call_count)
 
     @patch("app.main.RobloxCreatorMetricsClient")
     def test_roblox_money_payload_uses_natural_month_after_may(

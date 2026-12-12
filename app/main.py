@@ -70,6 +70,8 @@ from .project_metrics_sheet import (
     PROJECT_METRICS_3_SPREADSHEET_TOKEN_VAR,
     PROJECT_METRICS_4_SPREADSHEET_TOKEN_VAR,
     PROJECT_METRICS_5_SPREADSHEET_TOKEN_VAR,
+    PROJECT_METRICS_6_SPREADSHEET_TOKEN_VAR,
+    PROJECT_METRICS_7_SPREADSHEET_TOKEN_VAR,
     PROJECT_METRICS_SPREADSHEET_TOKEN_VAR,
     ProjectMetricsSheetVariables,
     ProjectMetricsSpreadsheetTarget,
@@ -1428,7 +1430,7 @@ def _send_primary_project_metrics_url(cfg: Config, sheet_url: str) -> None:
 
 
 def _resolve_roblox_money_variables(cfg: Config) -> tuple[ProjectMetricsSheetVariables, ...]:
-    """解析收入日报项目，统计第一、第三、第四和第五项目槽位。"""
+    """解析收入日报项目，统计第一、第三至第七项目槽位。"""
 
     variables_list = resolve_project_metrics_variables(cfg)
     enabled_variable_names = {
@@ -1436,6 +1438,8 @@ def _resolve_roblox_money_variables(cfg: Config) -> tuple[ProjectMetricsSheetVar
         PROJECT_METRICS_3_SPREADSHEET_TOKEN_VAR,
         PROJECT_METRICS_4_SPREADSHEET_TOKEN_VAR,
         PROJECT_METRICS_5_SPREADSHEET_TOKEN_VAR,
+        PROJECT_METRICS_6_SPREADSHEET_TOKEN_VAR,
+        PROJECT_METRICS_7_SPREADSHEET_TOKEN_VAR,
     }
     return tuple(
         variables

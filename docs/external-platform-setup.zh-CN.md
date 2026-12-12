@@ -82,17 +82,21 @@ Top Trending 当前不再创建或更新飞书表格，只会回写历史排名�
 - 可选：`ROBLOX_CREATOR_OVERVIEW_URL_3`；未配置时 GitHub Actions 默认使用 `Troll ur friends` 的 overview URL
 - 可选：`ROBLOX_CREATOR_OVERVIEW_URL_4`；未配置时 GitHub Actions 默认使用 `Soccer RNG` 的 overview URL
 - 可选：`ROBLOX_CREATOR_OVERVIEW_URL_5`；未配置时 GitHub Actions 默认使用 `soccer大亨版` 的 overview URL
+- 可选：`ROBLOX_CREATOR_OVERVIEW_URL_6`；未配置时 GitHub Actions 默认使用 `Throw friend` 的 overview URL
+- 可选：`ROBLOX_CREATOR_OVERVIEW_URL_7`；未配置时 GitHub Actions 默认使用 `Cook zombies` 的 overview URL
 - `PROJECT_METRICS_PRIMARY_PROJECT_TEST_CHAT_IDS`；用于限制第一项目链接及 `Soccer RNG`（`10304101434`）、`soccer大亨版`（`10403337696`）的日报链接和失败明细只发全量群（test 群）。Worker 触发时自动复用 `ROBLOX_MONEY_TEST_CHAT_IDS`；直接从 GitHub Actions 运行时须通过此 Variable 或工作流输入提供名单。处理含上述两个受限项目的日报结果时，名单或 `RUN_CHAT_ID` 为空会报错，向全量群投递须具备飞书应用凭据，不回退到固定 webhook
 - `FEISHU_PROJECT_METRICS_SPREADSHEET_TITLE`
 - 可选：`FEISHU_PROJECT_METRICS_3_SPREADSHEET_TITLE`
 - 可选：`FEISHU_PROJECT_METRICS_4_SPREADSHEET_TITLE`
 - 可选：`FEISHU_PROJECT_METRICS_5_SPREADSHEET_TITLE`
+- 可选：`FEISHU_PROJECT_METRICS_6_SPREADSHEET_TITLE`
+- 可选：`FEISHU_PROJECT_METRICS_7_SPREADSHEET_TITLE`
 
 如果你要跑收入日报：
 
 - `ROBLOX_MONEY_USD_PER_100K_ROBUX`
 - 可选：`ROBLOX_MONEY_START_DATE`，默认 `2026-05-01`
-- 收入日报默认按顺序发送第一项目、`Troll ur friends`（`10170801715`）、`Soccer RNG`（`10304101434`）和 `soccer大亨版`（`10403337696`）；未配置的项目槽位会自动跳过
+- 收入日报默认按顺序发送第一项目、`Troll ur friends`（`10170801715`）、`Soccer RNG`（`10304101434`）、`soccer大亨版`（`10403337696`）、`Throw friend`（`10767359040`）和 `Cook zombies`（`10770631902`）；未配置的项目槽位会自动跳过
 
 项目日报飞书表格 token / sheet id 可以留空，首次运行后由程序自动创建并回写。
 

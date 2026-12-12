@@ -15,7 +15,7 @@
 | `top100_message`（已下线） | 仅本地运行；飞书 `/roblox-top100` 与 GitHub Actions 下拉选项已移除 | Roblox 榜单接口 | 输出 JSON/CSV |
 | `top_trending_sheet` | 飞书 `/roblox-top-day`（定时已并入每日早报） | Roblox 榜单接口 | 发送 `今日关注` 卡片，更新历史排名，并输出 JSON |
 | `roblox_project_daily_metrics` | 飞书 `/roblox-project-metrics`（定时已并入每日早报） | Roblox Creator Analytics 接口 | 更新每个项目自己的飞书表，并发送表格链接 |
-| `roblox_money` | test 群 `/roblox-money`（定时已并入每日早报） | Roblox Creator Analytics 收入指标 | 发送第一、第三、第四和第五项目的收入卡片日报，并输出 JSON/CSV |
+| `roblox_money` | test 群 `/roblox-money`（定时已并入每日早报） | Roblox Creator Analytics 收入指标 | 发送第一、第三至第七项目的收入卡片日报，并输出 JSON/CSV |
 | `daily_brief` | 飞书 `/roblox-brief`、Cloudflare Cron `10 1 * * *` | 榜单接口 + Creator Analytics | 同步项目表格，全量群与精简群各发一张每日早报卡片，并输出 JSON |
 | `ccu_sample` | Cloudflare Cron `10 7 * * *`、`10 13 * * *`、`10 19 * * *` | Roblox 游戏详情接口 | 为下一次早报积累 CCU 采样，写入数据分支；不发飞书消息 |
 
@@ -221,13 +221,15 @@ Top Trending 主流程不再调用旧表格同步函数，不再写缩略图、�
 执行路径：
 
 1. `app/main.py` 调用 `resolve_project_metrics_variables()`
-2. 根据 `ROBLOX_CREATOR_OVERVIEW_URL`、`ROBLOX_CREATOR_OVERVIEW_URL_3`、`ROBLOX_CREATOR_OVERVIEW_URL_4` 和 `ROBLOX_CREATOR_OVERVIEW_URL_5` 解析需要抓取的项目
+2. 根据 `ROBLOX_CREATOR_OVERVIEW_URL`、`ROBLOX_CREATOR_OVERVIEW_URL_3` 至 `ROBLOX_CREATOR_OVERVIEW_URL_7` 解析需要抓取的项目
 3. 逐个项目调用 `RobloxCreatorMetricsClient.fetch_project_daily_metrics()`
 4. 按项目写各自的飞书表格
 5. 将所有成功项目的数据合并写入本地 JSON/CSV
 6. 对部分失败项目发送补充失败说明
 
 2026-10-27 起，第二槽位 Jail Ur Fiends（`9707829514`）和第六槽位 TNT（`10767359040`）已从代码中删除，不再抓取、写表或推送；原 `ROBLOX_PROJECT_METRICS_DISABLE_SECOND_PROJECT` 开关一并移除。两者的飞书表格保留为历史归档，不再更新。槽位编号保持 1、3、4、5 不变，避免改动已保存表格 token 的 GitHub Variables 名称。
+
+2026-12-12 起新增第六槽位 Throw friend（`10767359040`）和第七槽位 Cook zombies（`10770631902`），起始日均为 2026-12-04，所有群可见，并计入收入。`10767359040` 与原 TNT 是同一个 Universe ID；旧 TNT 表的 `FEISHU_PROJECT_METRICS_6_*` Variables 此前已删除，因此第六槽位首次运行会新建 Throw friend 表格，不写入旧 TNT 表。
 
 第一项目 `Shoot Or Shot` 的项目日报表格仍会更新并写入 artifacts，但表格链接只发送到 test 群。Worker 会把 `ROBLOX_MONEY_TEST_CHAT_IDS` 作为 `project_metrics_primary_project_test_chat_ids` 传给 GitHub Actions，Python 侧只向 `RUN_CHAT_ID` 与这组 test 群的交集发送第一项目链接。如果不是通过 Worker 触发，可用 GitHub Variable `PROJECT_METRICS_PRIMARY_PROJECT_TEST_CHAT_IDS` 作为兜底。
 
@@ -237,14 +239,16 @@ Top Trending 主流程不再调用旧表格同步函数，不再写缩略图、�
 
 #### 当前项目日报能力边界
 
-当前支持 4 个项目，代码里提供四套配置槽位（编号 1、3、4、5）：
+当前支持 6 个项目，代码里提供六套配置槽位（编号 1、3、4、5、6、7）：
 
 - `ROBLOX_CREATOR_OVERVIEW_URL`
 - `ROBLOX_CREATOR_OVERVIEW_URL_3`
 - `ROBLOX_CREATOR_OVERVIEW_URL_4`
 - `ROBLOX_CREATOR_OVERVIEW_URL_5`
+- `ROBLOX_CREATOR_OVERVIEW_URL_6`
+- `ROBLOX_CREATOR_OVERVIEW_URL_7`
 
-以及对应四套飞书表变量：
+以及对应六套飞书表变量：
 
 - `FEISHU_PROJECT_METRICS_SPREADSHEET_TOKEN`
 - `FEISHU_PROJECT_METRICS_SHEET_ID`
@@ -258,6 +262,12 @@ Top Trending 主流程不再调用旧表格同步函数，不再写缩略图、�
 - `FEISHU_PROJECT_METRICS_5_SPREADSHEET_TOKEN`
 - `FEISHU_PROJECT_METRICS_5_SHEET_ID`
 - `FEISHU_PROJECT_METRICS_5_SPREADSHEET_TITLE`
+- `FEISHU_PROJECT_METRICS_6_SPREADSHEET_TOKEN`
+- `FEISHU_PROJECT_METRICS_6_SHEET_ID`
+- `FEISHU_PROJECT_METRICS_6_SPREADSHEET_TITLE`
+- `FEISHU_PROJECT_METRICS_7_SPREADSHEET_TOKEN`
+- `FEISHU_PROJECT_METRICS_7_SHEET_ID`
+- `FEISHU_PROJECT_METRICS_7_SPREADSHEET_TITLE`
 
 如果要新增项目，必须同步修改：
 
@@ -283,6 +293,8 @@ Top Trending 主流程不再调用旧表格同步函数，不再写缩略图、�
 - `10170801715`：`2026-05-31`
 - `10304101434`：`2026-06-18`
 - `10403337696`：`2026-07-06`
+- `10767359040`：`2026-12-04`
+- `10770631902`：`2026-12-04`
 
 #### 当前指标来源
 
@@ -424,7 +436,7 @@ Top Trending 主流程不再调用旧表格同步函数，不再写缩略图、�
 执行路径：
 
 1. Worker 校验命令来源群必须在 `ROBLOX_MONEY_TEST_CHAT_IDS`
-2. `app/main.py` 调用收入日报项目解析逻辑，默认按顺序使用第一项目，以及第三槽位 `Troll ur friends`（`10170801715`）、第四槽位 `Soccer RNG`（`10304101434`）和第五槽位 `soccer大亨版`（`10403337696`）的 overview URL；未配置的项目槽位会自动跳过
+2. `app/main.py` 调用收入日报项目解析逻辑，默认按顺序使用第一项目，以及第三槽位 `Troll ur friends`（`10170801715`）、第四槽位 `Soccer RNG`（`10304101434`）、第五槽位 `soccer大亨版`（`10403337696`）、第六槽位 `Throw friend`（`10767359040`）和第七槽位 `Cook zombies`（`10770631902`）的 overview URL；未配置的项目槽位会自动跳过
 3. `RobloxCreatorMetricsClient.fetch_project_revenue_series()` 查询 Creator Analytics 总收入候选指标
 4. Python 侧按配置 `ROBLOX_MONEY_USD_PER_100K_ROBUX` 将 Robux 换算成美元
 5. 发送收入日报飞书卡片，不创建或更新飞书表格
@@ -465,7 +477,7 @@ Top Trending 主流程不再调用旧表格同步函数，不再写缩略图、�
      - 2026-11-12 同日又由按 CCU 改为按款数，并去掉“主要是某款游戏带来的”：按 CCU 算会被单款游戏的在线涨跌左右，且原来没有明显变化时只写“Tycoon 24%”这样的单个占比，看不出多还是少。同日试过拿热门榜里上线超过 90 天的老游戏作参照，但当天热门榜前 100 里老游戏只有 18 款、合计 25 万在线，一款 Forsaken 就占了 1 vs All 的 33%，放弃
 3. 自家项目：先把指标写入各项目飞书表格，再从写入后的整表计算统计日核心数字，并与前 7 天均值比较（有效天数不足 4 天不判断）
 4. 收入：日收入同样与前 7 天均值比较
-5. 按群发送：全量群收到全部项目、收入和全部故障明细；精简群只看到 Troll ur friends 等非受限项目，不含收入，故障明细跟随数据可见性
+5. 按群发送：全量群收到全部项目、收入和全部故障明细；精简群只看到 Troll ur friends、Throw friend、Cook zombies 等非受限项目，不含收入，故障明细跟随数据可见性
 6. 输出 `data/daily_brief_YYYY-MM-DD.json`（原始抓取结果）、`data/daily_brief_spotlight_YYYY-MM-DD.json`（值得关注项目各栏全部命中的游戏及每条证据，含卡片上没展示的，便于核对漏报和调门槛）与 `data/daily_brief_cards_YYYY-MM-DD.json`（各群实际卡片，先落盘再发送）
 
 #### 值得关注项目规则
@@ -728,6 +740,8 @@ Worker 触发项目日报时，会把 `ROBLOX_MONEY_TEST_CHAT_IDS` 传入工作�
 - `ROBLOX_CREATOR_OVERVIEW_URL_3`
 - `ROBLOX_CREATOR_OVERVIEW_URL_4`
 - `ROBLOX_CREATOR_OVERVIEW_URL_5`
+- `ROBLOX_CREATOR_OVERVIEW_URL_6`
+- `ROBLOX_CREATOR_OVERVIEW_URL_7`
 - `PROJECT_METRICS_PRIMARY_PROJECT_TEST_CHAT_IDS`；Worker 触发时通常由 `ROBLOX_MONEY_TEST_CHAT_IDS` 自动传入，用于限制第一项目表格链接及两个受限项目（Soccer RNG、soccer大亨版）日报消息只发 test 群。包含受限项目的日报结果要求该名单非空；直接从 GitHub Actions 运行时需配置该 Variable 或同名用途的工作流输入
 - `FEISHU_PROJECT_METRICS_SPREADSHEET_TOKEN`
 - `FEISHU_PROJECT_METRICS_SHEET_ID`
@@ -741,10 +755,18 @@ Worker 触发项目日报时，会把 `ROBLOX_MONEY_TEST_CHAT_IDS` 传入工作�
 - `FEISHU_PROJECT_METRICS_5_SPREADSHEET_TOKEN`
 - `FEISHU_PROJECT_METRICS_5_SHEET_ID`
 - `FEISHU_PROJECT_METRICS_5_SPREADSHEET_TITLE`
+- `FEISHU_PROJECT_METRICS_6_SPREADSHEET_TOKEN`
+- `FEISHU_PROJECT_METRICS_6_SHEET_ID`
+- `FEISHU_PROJECT_METRICS_6_SPREADSHEET_TITLE`
+- `FEISHU_PROJECT_METRICS_7_SPREADSHEET_TOKEN`
+- `FEISHU_PROJECT_METRICS_7_SHEET_ID`
+- `FEISHU_PROJECT_METRICS_7_SPREADSHEET_TITLE`
 
 当前 GitHub Actions 会在 `ROBLOX_CREATOR_OVERVIEW_URL_3` 未配置时默认注入 `Troll ur friends` 的 overview URL：`https://create.roblox.com/dashboard/creations/experiences/10170801715/overview`。
 当前 GitHub Actions 会在 `ROBLOX_CREATOR_OVERVIEW_URL_4` 未配置时默认注入 `Soccer RNG` 的 overview URL：`https://create.roblox.com/dashboard/creations/experiences/10304101434/overview`。
 当前 GitHub Actions 会在 `ROBLOX_CREATOR_OVERVIEW_URL_5` 未配置时默认注入 `soccer大亨版` 的 overview URL：`https://create.roblox.com/dashboard/creations/experiences/10403337696/overview`。
+当前 GitHub Actions 会在 `ROBLOX_CREATOR_OVERVIEW_URL_6` 未配置时默认注入 `Throw friend` 的 overview URL：`https://create.roblox.com/dashboard/creations/experiences/10767359040/overview`。
+当前 GitHub Actions 会在 `ROBLOX_CREATOR_OVERVIEW_URL_7` 未配置时默认注入 `Cook zombies` 的 overview URL：`https://create.roblox.com/dashboard/creations/experiences/10770631902/overview`。
 
 ### 收入日报相关
 
@@ -1006,7 +1028,7 @@ Worker 事件去重默认使用 Cloudflare KV：
 
 ### 8.2 新增一个项目日报项目
 
-如果只是修改现有四个项目，改变量即可。
+如果只是修改现有六个项目，改变量即可。
 
 如果要新增项目，必须改代码：
 
@@ -1014,7 +1036,10 @@ Worker 事件去重默认使用 Cloudflare KV：
 2. 在工作流中增加对应环境变量注入
 3. 在 [`app/project_metrics_sheet.py`](../app/project_metrics_sheet.py) 扩展变量解析
 4. 在 [`app/project_metrics_models.py`](../app/project_metrics_models.py) 增加起始日期和必要字段策略
-5. 补齐测试
+5. 如需计入收入，在 [`app/main.py`](../app/main.py) 的 `_resolve_roblox_money_variables()` 加入新槽位；如需只发全量群，把项目 ID 加入 `FULL_GROUP_ONLY_PROJECT_IDS`
+6. 补齐测试
+
+槽位的飞书表 token 与 sheet id 不需要手动配置：变量为空时首次运行会新建表格，并通过 `GH_TOKEN` 自动写回 GitHub Variables。
 
 ### 8.3 调整 Top Trending 正式/测试历史排名策略
 

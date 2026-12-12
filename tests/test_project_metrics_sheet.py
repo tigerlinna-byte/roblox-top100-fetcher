@@ -4,7 +4,7 @@ import unittest
 from datetime import date
 
 from app.config import Config
-from app.project_metrics_models import ProjectDailyMetricsRecord
+from app.project_metrics_models import ProjectDailyMetricsRecord, get_project_start_date
 from app.project_metrics_sheet import (
     LEGACY_PROJECT_METRICS_HEADERS,
     PRE_NEW_USER_PROJECT_METRICS_HEADERS,
@@ -33,6 +33,8 @@ class ProjectMetricsSheetTests(unittest.TestCase):
                 roblox_creator_overview_url_3="https://create.roblox.com/dashboard/creations/experiences/10170801715/overview",
                 roblox_creator_overview_url_4="https://create.roblox.com/dashboard/creations/experiences/10304101434/overview",
                 roblox_creator_overview_url_5="https://create.roblox.com/dashboard/creations/experiences/10403337696/overview",
+                roblox_creator_overview_url_6="https://create.roblox.com/dashboard/creations/experiences/10767359040/overview",
+                roblox_creator_overview_url_7="https://create.roblox.com/dashboard/creations/experiences/10770631902/overview",
                 feishu_project_metrics_spreadsheet_title="Shoot Or Shot",
                 feishu_project_metrics_3_spreadsheet_title="Troll ur friends",
                 feishu_project_metrics_4_spreadsheet_title="Soccer RNG",
@@ -41,13 +43,29 @@ class ProjectMetricsSheetTests(unittest.TestCase):
         )
 
         self.assertEqual(
-            ["9682356542", "10170801715", "10304101434", "10403337696"],
+            ["9682356542", "10170801715", "10304101434", "10403337696", "10767359040", "10770631902"],
             [item.project_id for item in variables],
         )
         self.assertEqual(
-            ["Shoot Or Shot", "Troll ur friends", "Soccer RNG", "soccer大亨版"],
+            ["Shoot Or Shot", "Troll ur friends", "Soccer RNG", "soccer大亨版", "Throw friend", "Cook zombies"],
             [item.spreadsheet_title for item in variables],
         )
+        self.assertEqual(
+            [
+                "FEISHU_PROJECT_METRICS_SPREADSHEET_TOKEN",
+                "FEISHU_PROJECT_METRICS_3_SPREADSHEET_TOKEN",
+                "FEISHU_PROJECT_METRICS_4_SPREADSHEET_TOKEN",
+                "FEISHU_PROJECT_METRICS_5_SPREADSHEET_TOKEN",
+                "FEISHU_PROJECT_METRICS_6_SPREADSHEET_TOKEN",
+                "FEISHU_PROJECT_METRICS_7_SPREADSHEET_TOKEN",
+            ],
+            [item.spreadsheet_token_variable_name for item in variables],
+        )
+
+    def test_throw_friend_and_cook_zombies_start_on_2026_12_04(self) -> None:
+        for project_id in ("10767359040", "10770631902"):
+            with self.subTest(project_id=project_id):
+                self.assertEqual(date(2026, 12, 4), get_project_start_date(project_id))
 
     def test_build_project_metrics_values_follows_expected_column_order(self) -> None:
         record = ProjectDailyMetricsRecord(
