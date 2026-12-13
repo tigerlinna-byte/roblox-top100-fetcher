@@ -229,7 +229,7 @@ Top Trending 主流程不再调用旧表格同步函数，不再写缩略图、�
 
 2026-10-27 起，第二槽位 Jail Ur Fiends（`9707829514`）和第六槽位 TNT（`10767359040`）已从代码中删除，不再抓取、写表或推送；原 `ROBLOX_PROJECT_METRICS_DISABLE_SECOND_PROJECT` 开关一并移除。两者的飞书表格保留为历史归档，不再更新。槽位编号保持 1、3、4、5 不变，避免改动已保存表格 token 的 GitHub Variables 名称。
 
-2026-12-12 起新增第六槽位 Throw friend（`10767359040`）和第七槽位 Cook zombies（`10770631902`），起始日均为 2026-12-04，所有群可见，并计入收入。`10767359040` 与原 TNT 是同一个 Universe ID；旧 TNT 表的 `FEISHU_PROJECT_METRICS_6_*` Variables 此前已删除，因此第六槽位首次运行会新建 Throw friend 表格，不写入旧 TNT 表。
+2026-12-12 起新增第六槽位 Throw friend（`10767359040`）和第七槽位 Cook zombies（`10770631902`），所有群可见，并计入收入。Cook zombies 起始日为 2026-12-04；Throw friend 起始日为 2026-12-05，原因见下方“数据窗口与日期口径”中的项目起始日列表。`10767359040` 与原 TNT 是同一个 Universe ID；旧 TNT 表的 `FEISHU_PROJECT_METRICS_6_*` Variables 此前已删除，因此第六槽位首次运行会新建 Throw friend 表格，不写入旧 TNT 表。
 
 第一项目 `Shoot Or Shot` 的项目日报表格仍会更新并写入 artifacts，但表格链接只发送到 test 群。Worker 会把 `ROBLOX_MONEY_TEST_CHAT_IDS` 作为 `project_metrics_primary_project_test_chat_ids` 传给 GitHub Actions，Python 侧只向 `RUN_CHAT_ID` 与这组 test 群的交集发送第一项目链接。如果不是通过 Worker 触发，可用 GitHub Variable `PROJECT_METRICS_PRIMARY_PROJECT_TEST_CHAT_IDS` 作为兜底。
 
@@ -293,7 +293,7 @@ Top Trending 主流程不再调用旧表格同步函数，不再写缩略图、�
 - `10170801715`：`2026-05-31`
 - `10304101434`：`2026-06-18`
 - `10403337696`：`2026-07-06`
-- `10767359040`：`2026-12-04`
+- `10767359040`：`2026-12-05`。原定 12-04，但 2026-12-13 首次运行时 Roblox `PeakConcurrentPlayers` 对该项目只返回 12-05 起的数据（同一查询范围下 Cook zombies 返回 12-03 起），12-04 缺核心字段 `peak_ccu` 导致整个项目进入失败摘要、未建表，因此从 12-05 开始；12-04 的其他指标不进表
 - `10770631902`：`2026-12-04`
 
 #### 当前指标来源

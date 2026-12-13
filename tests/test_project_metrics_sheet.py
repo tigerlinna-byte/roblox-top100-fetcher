@@ -62,10 +62,14 @@ class ProjectMetricsSheetTests(unittest.TestCase):
             [item.spreadsheet_token_variable_name for item in variables],
         )
 
-    def test_throw_friend_and_cook_zombies_start_on_2026_12_04(self) -> None:
-        for project_id in ("10767359040", "10770631902"):
+    def test_throw_friend_and_cook_zombies_start_dates(self) -> None:
+        # Throw friend 的峰值 PCU 从 12-05 才有数据，所以起始日比 Cook zombies 晚一天。
+        for project_id, expected in (
+            ("10767359040", date(2026, 12, 5)),
+            ("10770631902", date(2026, 12, 4)),
+        ):
             with self.subTest(project_id=project_id):
-                self.assertEqual(date(2026, 12, 4), get_project_start_date(project_id))
+                self.assertEqual(expected, get_project_start_date(project_id))
 
     def test_build_project_metrics_values_follows_expected_column_order(self) -> None:
         record = ProjectDailyMetricsRecord(
