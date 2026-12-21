@@ -1362,7 +1362,6 @@ def _sync_project_metrics_sheet_rows(
             start_index=start_index,
             end_index=end_index,
         )
-    _apply_project_metrics_sheet_presentation(variables.spreadsheet_title, feishu_client, target)
     rebuild_rows = build_project_metrics_rebuild_rows(
         existing_rows,
         records,
@@ -1373,6 +1372,8 @@ def _sync_project_metrics_sheet_rows(
         target.sheet_id,
         rebuild_rows,
     )
+    # 先写值让新表或扩列后的工作表自动扩出目标列数，再设置列宽，避免未扩列前触发 90202。
+    _apply_project_metrics_sheet_presentation(variables.spreadsheet_title, feishu_client, target)
     feishu_client.reset_project_metrics_rank_font_colors(
         target.spreadsheet_token,
         target.sheet_id,

@@ -853,7 +853,9 @@ class FeishuClientTests(unittest.TestCase):
         first_width_kwargs = session.request.call_args_list[1].kwargs
         second_width_kwargs = session.request.call_args_list[2].kwargs
         self.assertEqual(1, first_width_kwargs["json"]["dimension"]["startIndex"])
+        self.assertEqual(1, first_width_kwargs["json"]["dimension"]["endIndex"])
         self.assertEqual(3, second_width_kwargs["json"]["dimension"]["startIndex"])
+        self.assertEqual(3, second_width_kwargs["json"]["dimension"]["endIndex"])
 
     def test_insert_sheet_columns_uses_insert_dimension_range_and_preserves_shift_semantics(self) -> None:
         session = Mock()

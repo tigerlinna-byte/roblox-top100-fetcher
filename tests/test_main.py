@@ -93,6 +93,12 @@ class MainTests(unittest.TestCase):
             method_names.index("insert_sheet_columns"),
             method_names.index("write_sheet_values"),
         )
+        self.assertLess(
+            method_names.index("write_sheet_values"),
+            method_names.index("set_sheet_column_widths"),
+        )
+        column_widths = feishu_client.set_sheet_column_widths.call_args.args[2]
+        self.assertEqual(len(PROJECT_METRICS_HEADERS), len(column_widths))
 
     @patch("app.main._persist_top_trending_previous_ranks")
     @patch("app.main.FeishuClient")

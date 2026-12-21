@@ -375,12 +375,14 @@ class FeishuClient:
         for column_index, width in enumerate(widths, start=1):
             if width is None:
                 continue
+            # 飞书 PUT dimension_range 采用 1-based 闭区间 [startIndex, endIndex]，
+            # 单列设置列宽必须让 endIndex == startIndex，避免误改下一列或在末列触发 90202 越界。
             self._set_dimension_size(
                 spreadsheet_token,
                 sheet_id,
                 major_dimension="COLUMNS",
                 start_index=column_index,
-                end_index=column_index + 1,
+                end_index=column_index,
                 fixed_size=width,
                 access_token=access_token,
             )
